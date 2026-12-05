@@ -1,3 +1,4 @@
+import os
 import requests
 import json
 import re
@@ -36,7 +37,11 @@ class Parse:
         self.linkler = list(set(regex.findall(r.text)))
 
     def read_subdomains(self):
-        with open(self.args.text) as f:
+        base_dir = os.path.abspath(os.getcwd())
+        file_path = os.path.abspath(os.path.join(base_dir, self.args.text))
+        if os.path.commonpath([base_dir, file_path]) != base_dir:
+            raise ValueError("Invalid subdomain file path: path traversal outside the working directory is not allowed.")
+        with open(file_path) as f:
             self.subdomains = f.read().split("\n")
 
     def try_subdomains(self):
